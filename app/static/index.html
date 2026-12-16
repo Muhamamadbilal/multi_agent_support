@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopNest Support — Multi-Agent Demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: #f4f6fa; color: #1c2430; }
+  header { background: #1f3864; color: #fff; padding: 14px 20px; }
+  header h1 { margin: 0; font-size: 18px; }
+  header p { margin: 2px 0 0; font-size: 13px; opacity: .8; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; height: calc(100vh - 64px); }
+  #log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 10px; }
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; line-height: 1.45; white-space: pre-wrap; }
+  .user { align-self: flex-end; background: #1f3864; color: #fff; }
+  .bot { align-self: flex-start; background: #fff; border: 1px solid #dde3ec; }
+  .meta { font-size: 12px; color: #5b6676; margin-top: 6px; }
+  .chip { display: inline-block; background: #e7f1fb; color: #1f3864; border-radius: 10px; padding: 1px 8px; margin-right: 4px; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; padding: 12px; border: 1px solid #c8d0dc; border-radius: 10px; font-size: 15px; }
+  button { padding: 0 18px; border: 0; border-radius: 10px; background: #1f3864; color: #fff; font-size: 15px; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  .examples { font-size: 13px; color: #5b6676; margin-bottom: 8px; }
+  .examples span { cursor: pointer; text-decoration: underline; margin-right: 10px; }
+</style>
+</head>
+<body>
+<header><h1>ShopNest Support Assistant</h1><p>Router → RAG / Order / Handoff agents · LangGraph · ChromaDB · FastAPI</p></header>
+<main>
+  <div id="log"></div>
+  <div class="examples">Try:
+    <span>What is your return policy for electronics?</span>
+    <span>Where is my order ORD-1004? My email is ayesha3@example.com</span>
+    <span>I was charged twice, I want to talk to a human</span>
+  </div>
+  <form id="f"><input id="q" placeholder="Ask about orders, returns, shipping..." autocomplete="off"><button id="b">Send</button></form>
+</main>
+<script>
+  let sessionId = null;
+  const log = document.getElementById("log"), q = document.getElementById("q"), b = document.getElementById("b");
+  function add(text, cls, meta) {
+    const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text;
+    if (meta) { const m = document.createElement("div"); m.className = "meta"; m.innerHTML = meta; d.appendChild(m); }
+    log.appendChild(d); log.scrollTop = log.scrollHeight;
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  async function send(text) {
+    add(text, "user"); q.value = ""; b.disabled = true;
+    try {
+      const r = await fetch("/chat", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: text, session_id: sessionId})});
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.detail || r.statusText);
+      sessionId = j.session_id;
+      let meta = j.agents.map(a => `<span class="chip">${esc(a)}</span>`).join("");
+      if (j.sources.length) meta += " sources: " + j.sources.map(esc).join(", ");
+      if (j.tool_calls.length) meta += " tools: " + j.tool_calls.map(t => esc(t.tool)).join(", ");
+      if (j.ticket_id) meta += " ticket: " + esc(j.ticket_id);
+      add(j.answer, "bot", meta + ` · ${j.latency_s}s`);
+    } catch (e) { add("Error: " + e.message, "bot"); }
+    b.disabled = false; q.focus();
+  }
+  document.getElementById("f").onsubmit = e => { e.preventDefault(); if (q.value.trim()) send(q.value.trim()); };
+  document.querySelectorAll(".examples span").forEach(s => s.onclick = () => send(s.textContent));
+</script>
+</body>
+</html>

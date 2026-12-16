@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.chroma/
+data/orders.json
+data/returns.json
+data/tickets.json
+data/*.tmp
+eval_results.json
