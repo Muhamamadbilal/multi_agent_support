@@ -83,10 +83,14 @@ Runs 30 labelled customer messages and reports:
 
 | Metric | Result |
 |---|---|
-| Routing accuracy | _run and fill in_ |
-| RAG source accuracy (correct policy cited) | _run and fill in_ |
-| Order tool accuracy | _run and fill in_ |
-| Average response time | _run and fill in_ |
+| Model | llama3.1 (8B, local via Ollama) |
+| Routing accuracy | 90.0% (27/30) |
+| RAG source accuracy (correct policy cited) | 63.2% (12/19) |
+| Order tool accuracy | 100% (4/4) |
+| Average response time | 14.9 s (p95: 30.0 s) on a local PC |
+
+All 4 handoff and both general messages were routed correctly. The 7 failures are all policy questions: 3 were sent to
+the wrong agent, and 4 reached the policy agent but did not cite the expected document.
 
 ## Tests
 
