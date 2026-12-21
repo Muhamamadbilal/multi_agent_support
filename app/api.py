@@ -9,7 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from app.agents import SupportSystem
@@ -18,6 +18,13 @@ from app.llm import model_name
 app = FastAPI(title="ShopNest Multi-Agent Support API", version="1.0.0")
 SESSIONS: dict = defaultdict(list)
 STATIC = Path(__file__).parent / "static"
+
+
+@app.exception_handler(Exception)
+def show_error(request, exc):
+    """Startup errors (embedding model download, missing package...) reach the chat page as readable JSON.
+    The full traceback is still printed in the terminal."""
+    return JSONResponse(status_code=500, content={"detail": f"Startup error: {type(exc).__name__}: {exc}"})
 
 
 @lru_cache
