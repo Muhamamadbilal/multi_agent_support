@@ -3,6 +3,7 @@ langchain-core>=0.3
 langchain-ollama>=0.2
 langchain-openai>=0.2
 chromadb>=0.5
+tokenizers>=0.13.2,<1.0  # chromadb embeddings break with tokenizers 1.0
 fastapi>=0.110
 uvicorn[standard]>=0.29
 python-dotenv>=1.0
