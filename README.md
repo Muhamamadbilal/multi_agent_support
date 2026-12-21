@@ -81,16 +81,22 @@ python evaluate.py
 
 Runs 30 labelled customer messages and reports:
 
-| Metric | Result |
-|---|---|
-| Model | llama3.1 (8B, local via Ollama) |
-| Routing accuracy | 90.0% (27/30) |
-| RAG source accuracy (correct policy cited) | 63.2% (12/19) |
-| Order tool accuracy | 100% (4/4) |
-| Average response time | 14.9 s (p95: 30.0 s) on a local PC |
+| Metric | First run | After prompt changes |
+|---|---|---|
+| Routing accuracy | 90.0% (27/30) | 90.0% (27/30) |
+| RAG source accuracy (correct policy cited) | 63.2% (12/19) | **84.2% (16/19)** |
+| Order tool accuracy | 100% (4/4) | 100% (4/4) |
+| Average response time | 14.9 s | 18.5 s (p95: 30.7 s) |
 
-All 4 handoff and both general messages were routed correctly. The 7 failures are all policy questions: 3 were sent to
-the wrong agent, and 4 reached the policy agent but did not cite the expected document.
+Model: llama3.1 (8B) running locally through Ollama.
+
+**What changed:** in the first run the policy agent handed 4 questions to a human although the answer was in the
+documents, and the general agent invented support hours. The router, policy and general prompts were rewritten to fix this.
+
+**Remaining errors:** 3 policy questions (OTP, cancelling an order, student discount) are still sent to the wrong agent.
+
+**Note:** the prompts were improved using failures from this same test set, so the second score may be optimistic for
+new questions. The RAG metric checks which document was cited, not the wording of the answer.
 
 ## Tests
 
